@@ -1,0 +1,235 @@
+################################################################################
+# General Configuration
+################################################################################
+
+cluster_name    = "my-eks-cluster"
+cluster_version = "1.28"
+
+tags = {
+  Environment = "development"
+  Project     = "my-project"
+  Owner       = "platform-team"
+  ManagedBy   = "terraform"
+}
+
+################################################################################
+# Network Configuration
+################################################################################
+
+vpc_id     = "vpc-12345678"
+subnet_ids = [
+  "subnet-12345678",
+  "subnet-87654321",
+  "subnet-11111111"
+]
+
+private_subnet_ids = [
+  "subnet-private-1",
+  "subnet-private-2",
+  "subnet-private-3"
+]
+
+# IPv6/IPv4 Configuration
+enable_ipv6 = false
+
+# Custom service CIDR (optional)
+service_ipv4_cidr = null
+service_ipv6_cidr = null
+
+################################################################################
+# Security Group Configuration
+################################################################################
+
+create_cluster_security_group = true
+create_node_security_group    = true
+enable_default_security_group_rules = true
+additional_cluster_security_group_ids = []
+
+# Additional security group rules (optional)
+# These rules will be MERGED with the default rules
+cluster_security_group_additional_rules = {
+  # Example: Allow HTTPS access from specific CIDR
+  ingress_workstation_https = {
+    description = "Allow HTTPS from workstation"
+    type        = "ingress"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/8"]
+  }
+  # Example: Allow access from another security group
+  # ingress_bastion_ssh = {
+  #   description              = "SSH access from bastion"
+  #   type                     = "ingress"
+  #   from_port                = 22
+  #   to_port                  = 22
+  #   protocol                 = "tcp"
+  #   source_security_group_id = "sg-12345678"
+  # }
+}
+
+node_security_group_additional_rules = {
+  # Example: Allow NodePort services from ALB
+  ingress_alb_nodeport = {
+    description = "Allow ALB to reach NodePort services"
+    type        = "ingress"
+    from_port   = 30000
+    to_port     = 32767
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/8"]
+  }
+  # Example: Allow specific application port
+  # ingress_app_port = {
+  #   description = "Allow app port from specific source"
+  #   type        = "ingress"
+  #   from_port   = 8080
+  #   to_port     = 8080
+  #   protocol    = "tcp"
+  #   source_security_group_id = "sg-87654321"
+  # }
+}
+
+################################################################################
+# IAM Configuration
+################################################################################
+
+create_cluster_iam_role = true
+cluster_iam_role_arn   = null
+create_node_iam_resources = true
+
+################################################################################
+# Access Configuration
+################################################################################
+
+enable_public_access  = true
+enable_private_access = false
+public_access_cidrs   = ["0.0.0.0/0"]
+
+################################################################################
+# Encryption Configuration
+################################################################################
+
+enable_encryption = true
+kms_key_deletion_window = 7
+
+################################################################################
+# Logging Configuration
+################################################################################
+
+enable_cluster_logging = true
+cluster_log_types = ["api", "audit", "authenticator", "controllerManager", "scheduler"]
+log_retention_days = 7
+
+################################################################################
+# IRSA Configuration
+################################################################################
+
+enable_irsa = true
+enable_cluster_creator_admin_permissions = true
+
+# Access entries (optional)
+access_entries = {}
+
+################################################################################
+# Windows Support (optional)
+################################################################################
+
+enable_windows_support = false
+
+################################################################################
+# EKS Managed Node Groups Configuration
+################################################################################
+
+eks_managed_node_groups = {
+  default = {
+    instance_types = ["t3.medium"]
+    capacity_type  = "ON_DEMAND"
+    min_size       = 1
+    max_size       = 5
+    desired_size   = 2
+    ami_type       = "AL2_x86_64"
+    disk_size      = 50
+
+    labels = {
+      Environment = "development"
+      NodeGroup   = "default"
+    }
+
+    taints = {}
+
+    update_config = {
+      max_unavailable_percentage = 25
+    }
+
+    remote_access = {
+      ec2_ssh_key               = null
+      source_security_group_ids = []
+    }
+
+    enable_bootstrap_user_data = true
+    pre_bootstrap_user_data   = ""
+    post_bootstrap_user_data  = ""
+  }
+
+  # Example of a second node group for different workloads
+  # compute = {
+  #   instance_types = ["c5.large", "c5.xlarge"]
+  #   capacity_type  = "ON_DEMAND"
+  #   min_size       = 0
+  #   max_size       = 10
+  #   desired_size   = 0
+  #   ami_type       = "AL2_x86_64"
+  #   disk_size      = 100
+  #   
+  #   labels = {
+  #     Environment = "development"
+  #     NodeGroup   = "compute"
+  #     WorkloadType = "compute-intensive"
+  #   }
+  #   
+  #   taints = {
+  #     compute-intensive = {
+  #       key    = "compute-intensive"
+  #       value  = "true"
+  #       effect = "NO_SCHEDULE"
+  #     }
+  #   }
+  # }
+}
+
+################################################################################
+# Cluster Addons Configuration
+################################################################################
+
+cluster_addons = {
+  coredns = {
+    enabled                = true
+    most_recent           = true
+    resolve_conflicts_on_create = "OVERWRITE"
+    resolve_conflicts_on_update = "OVERWRITE"
+  }
+  kube-proxy = {
+    enabled                = true
+    most_recent           = true
+    resolve_conflicts_on_create = "OVERWRITE"  
+    resolve_conflicts_on_update = "OVERWRITE"
+  }
+  vpc-cni = {
+    enabled                = true
+    most_recent           = true
+    resolve_conflicts_on_create = "OVERWRITE"
+    resolve_conflicts_on_update = "OVERWRITE"
+  }
+  aws-ebs-csi-driver = {
+    enabled                = true
+    most_recent           = true
+    resolve_conflicts_on_create = "OVERWRITE"
+    resolve_conflicts_on_update = "OVERWRITE"
+  }
+  aws-efs-csi-driver = {
+    enabled                = false
+    most_recent           = true
+    resolve_conflicts_on_create = "OVERWRITE"
+    resolve_conflicts_on_update = "OVERWRITE"
+  }
+}

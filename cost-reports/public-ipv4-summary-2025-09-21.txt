@@ -1,0 +1,55 @@
+Project: main
+
+ Name                                                                                                 Monthly Qty  Unit                    Monthly Cost   
+                                                                                                                                                          
+ module.eks.module.eks.aws_eks_cluster.this[0]                                                                                                            
+ └─ EKS cluster (extended support)                                                                            730  hours                        $438.00   
+                                                                                                                                                          
+ module.eks.module.eks.module.eks_managed_node_group["default"].aws_eks_node_group.this[0]                                                                
+ └─ module.eks.module.eks.module.eks_managed_node_group["default"].aws_launch_template.this[0]                                                            
+    ├─ Instance usage (Linux/UNIX, on-demand, t3.medium)                                                    1,460  hours                         $60.74   
+    └─ EC2 detailed monitoring                                                                                 14  metrics                        $4.20   
+                                                                                                                                                          
+ module.vpc.aws_nat_gateway.main[0]                                                                                                                       
+ ├─ NAT gateway                                                                                               730  hours                         $32.85   
+ └─ Data processed                                                                              Monthly cost depends on usage: $0.045 per GB              
+                                                                                                                                                          
+ module.vpc.aws_nat_gateway.main[1]                                                                                                                       
+ ├─ NAT gateway                                                                                               730  hours                         $32.85   
+ └─ Data processed                                                                              Monthly cost depends on usage: $0.045 per GB              
+                                                                                                                                                          
+ module.vpc.aws_nat_gateway.main[2]                                                                                                                       
+ ├─ NAT gateway                                                                                               730  hours                         $32.85   
+ └─ Data processed                                                                              Monthly cost depends on usage: $0.045 per GB              
+                                                                                                                                                          
+ module.eks.module.eks.module.kms.aws_kms_key.this[0]                                                                                                     
+ ├─ Customer master key                                                                                         1  months                         $1.00   
+ ├─ Requests                                                                                    Monthly cost depends on usage: $0.03 per 10k requests     
+ ├─ ECC GenerateDataKeyPair requests                                                            Monthly cost depends on usage: $0.10 per 10k requests     
+ └─ RSA GenerateDataKeyPair requests                                                            Monthly cost depends on usage: $0.10 per 10k requests     
+                                                                                                                                                          
+ module.eks.module.eks.aws_cloudwatch_log_group.this[0]                                                                                                   
+ ├─ Data ingested                                                                               Monthly cost depends on usage: $0.50 per GB               
+ ├─ Archival Storage                                                                            Monthly cost depends on usage: $0.03 per GB               
+ └─ Insights queries data scanned                                                               Monthly cost depends on usage: $0.005 per GB              
+                                                                                                                                                          
+ module.vpc.aws_cloudwatch_log_group.vpc_flow_logs[0]                                                                                                     
+ ├─ Data ingested                                                                               Monthly cost depends on usage: $0.50 per GB               
+ ├─ Archival Storage                                                                            Monthly cost depends on usage: $0.03 per GB               
+ └─ Insights queries data scanned                                                               Monthly cost depends on usage: $0.005 per GB              
+                                                                                                                                                          
+ OVERALL TOTAL                                                                                                                                 $602.49 
+
+*Usage costs can be estimated by updating Infracost Cloud settings, see docs for other options.
+
+──────────────────────────────────
+70 cloud resources were detected:
+∙ 8 were estimated
+∙ 61 were free
+∙ 1 is not supported yet, rerun with --show-skipped to see details
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Project                                            ┃ Baseline cost ┃ Usage cost* ┃ Total cost ┃
+┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━╋━━━━━━━━━━━━┫
+┃ main                                               ┃          $602 ┃           - ┃       $602 ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━┻━━━━━━━━━━━━┛

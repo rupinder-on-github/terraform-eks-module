@@ -1,0 +1,6 @@
+📈 Daily Cost Summary - 2025-09-21
+================================
+
+private-ipv4: $17.16/day ($514.81/month)
+ipv6-cluster: $7.73/day ($231.935/month)
+public-ipv4: $20.08/day ($602.486/month)

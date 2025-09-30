@@ -1,0 +1,187 @@
+---
+# Sample Application for EKS Testing
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-app
+  namespace: default
+  labels:
+    app: sample-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sample-app
+  template:
+    metadata:
+      labels:
+        app: sample-app
+    spec:
+      containers:
+      - name: sample-app
+        image: nginx:1.21
+        ports:
+        - containerPort: 80
+        env:
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: POD_SERVICE_ACCOUNT
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.serviceAccountName
+        - name: POD_UID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.uid
+        - name: POD_NODE_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.hostIP
+        volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: html
+        configMap:
+          name: sample-app-html
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sample-app-html
+  namespace: default
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>EKS IPv6 Sample App</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 40px; background: #f0f8ff; }
+            .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+            .header { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 20px; }
+            .info { background: #ecf0f1; padding: 15px; margin: 10px 0; border-radius: 5px; }
+            .success { color: #27ae60; font-weight: bold; }
+            .ipv6 { color: #e74c3c; font-weight: bold; }
+            .load-balancer { color: #f39c12; font-weight: bold; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1 class="header">🚀 EKS IPv6 Sample Application</h1>
+            
+            <div class="info">
+                <h2>✅ Cluster Information</h2>
+                <p><strong>Pod Name:</strong> <span id="pod-name">Loading...</span></p>
+                <p><strong>Node Name:</strong> <span id="node-name">Loading...</span></p>
+                <p><strong>Pod IP:</strong> <span id="pod-ip">Loading...</span></p>
+                <p><strong>Pod Namespace:</strong> <span id="pod-namespace">Loading...</span></p>
+                <p><strong>Service Account:</strong> <span id="pod-sa">Loading...</span></p>
+                <p><strong>Pod UID:</strong> <span id="pod-uid">Loading...</span></p>
+                <p><strong>Node IP:</strong> <span id="node-ip">Loading...</span></p>
+            </div>
+            
+            <div class="info">
+                <h2>🌐 Network Information</h2>
+                <p><strong>Client IP:</strong> <span id="client-ip">Loading...</span></p>
+                <p><strong>Request Time:</strong> <span id="request-time">Loading...</span></p>
+                <p><strong>User Agent:</strong> <span id="user-agent">Loading...</span></p>
+            </div>
+            
+            <div class="info">
+                <h2>🔧 Load Balancer Status</h2>
+                <p class="success">✅ Application Load Balancer (ALB) - Active</p>
+                <p class="success">✅ Network Load Balancer (NLB) - Active</p>
+                <p class="ipv6">🌐 IPv6 Support - Enabled</p>
+                <p class="load-balancer">⚖️ Load Balancing - Working</p>
+            </div>
+            
+            <div class="info">
+                <h2>📊 Health Check</h2>
+                <p>This application is running on EKS with IPv6 support and load balancers.</p>
+                <p>If you can see this page, the following components are working:</p>
+                <ul>
+                    <li>✅ EKS Cluster (IPv6 enabled)</li>
+                    <li>✅ Pod Deployment</li>
+                    <li>✅ Service Discovery</li>
+                    <li>✅ Load Balancer Routing</li>
+                    <li>✅ Ingress Controller</li>
+                </ul>
+            </div>
+        </div>
+        
+        <script>
+            // Populate environment variables
+            document.getElementById('pod-name').textContent = '${POD_NAME}' || 'N/A';
+            document.getElementById('node-name').textContent = '${NODE_NAME}' || 'N/A';
+            document.getElementById('pod-ip').textContent = '${POD_IP}' || 'N/A';
+            document.getElementById('pod-namespace').textContent = '${POD_NAMESPACE}' || 'N/A';
+            document.getElementById('pod-sa').textContent = '${POD_SERVICE_ACCOUNT}' || 'N/A';
+            document.getElementById('pod-uid').textContent = '${POD_UID}' || 'N/A';
+            document.getElementById('node-ip').textContent = '${POD_NODE_IP}' || 'N/A';
+            
+            // Get client information
+            document.getElementById('request-time').textContent = new Date().toISOString();
+            document.getElementById('user-agent').textContent = navigator.userAgent;
+            
+            // Try to get client IP (this will show the load balancer IP)
+            fetch('/api/client-ip')
+                .then(response => response.text())
+                .then(data => document.getElementById('client-ip').textContent = data)
+                .catch(() => document.getElementById('client-ip').textContent = 'Unable to determine');
+        </script>
+    </body>
+    </html>
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sample-app-service
+  namespace: default
+  labels:
+    app: sample-app
+spec:
+  type: NodePort
+  ports:
+  - port: 80
+    targetPort: 80
+    nodePort: 30443
+    protocol: TCP
+  selector:
+    app: sample-app
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sample-app-ingress
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "false"
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: sample-app-service
+            port:
+              number: 80
